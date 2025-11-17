@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Workflow Concepts - Webex Licensing Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; background: #ffffff; color: #000; }
+        h2 { text-align: center; color: #0078d4; margin-bottom: 10px; font-size: 2em; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h3 { color: #0078d4; margin: 40px 0 15px; font-size: 1.6em; border-bottom: 2px solid #0078d4; padding-bottom: 8px; }
+        .section { margin-bottom: 40px; }
+        .grid { display: grid; gap: 16px; }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+        .card { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); transition: background 0.3s ease; }
+        .card.active { background: #FDB927; } /* Brand yellow */
+        .card-header { font-weight: bold; font-size: 1.05em; color: black; margin-bottom: 8px; }
+        .input-row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 0.95em; }
+        .input-row label { flex: 1; color: #333; }
+        input { width: 100px; padding: 4px; background: #f5f5f5; border: 1px solid #ccc; border-radius: 4px; }
+        .rate { color: #2e74b5; font-weight: 600; }
+        .cost { font-size: 1.1em; color: #107c10; }
+        .summary { background: #e6f2ff; padding: 25px; text-align: center; font-size: 1.6em; font-weight: bold; border-radius: 8px; margin: 40px 0; }
+        .note { text-align: center; font-size: 0.9em; color: #666; margin: 15px 0; }
+        .button-row { text-align: center; margin: 30px 0; }
+        .clear-btn, .export-btn {
+            display: inline-block; margin: 0 15px; padding: 14px 32px; background: #0078d4; color: white; border: none; border-radius: 6px; font-size: 1.1em; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+        .export-btn { background: #FDB927; }
+        .export-btn:hover { background: #e6a61e; }
+>CF        .clear-btn:hover { background: #106ebe; }
+        .cart-item { font-size: 0.95em; margin: 8px 0; display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dotted #ccc; }
+        .cart-total { font-weight: bold; margin-top: 15px; text-align: right; color: #107c10; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Workflow Concepts - Webex Licensing Calculator</h2>
+        <p class="note">Enter number of licenses needed</p>
+
+        <!-- Webex Calling Section -->
+        <div class="section">
+            <h3>Webex Calling</h3>
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">Webex Calling Professional</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="callingPro" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$12.50</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="callingProCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Webex Calling Workspace</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="callingWorkspace" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$7.50</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="callingWorkspaceCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Webex CX Essentials</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="cxEssentials" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$41.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="cxEssentialsCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Outbound Calling Plan</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="outboundPlan" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$3.50</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="outboundPlanCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Webex Attendant Console</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="attendantConsole" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$65.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="attendantConsoleCost">$0.00</span></strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Webex Contact Center Section -->
+        <div class="section">
+            <h3>Webex Contact Center</h3>
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">WxCC Premium Agent Named</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="premiumNamed" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$130.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="premiumNamedCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WxCC Standard Agent Named</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="standardNamed" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$85.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="standardNamedCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WxCC Premium Agent Concurrent</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="premiumConcurrent" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$170.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="premiumConcurrentCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WxCC Standard Agent Concurrent</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="standardConcurrent" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$115.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="standardConcurrentCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WxCC AI Agent</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="aiAgent" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$100.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="aiAgentCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WxCC AI Assistant</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="aiAssistant" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$30.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="aiAssistantCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WxCC IVR Additional Port</div>
+                    <div class="input-row"><label>Ports:</label> <input type="number" class="volume-input" id="ivrPort" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$70.00</span> per port</div>
+                    <div class="input-row cost">Cost: <strong><span id="ivrPortCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WFO Workforce Management</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="wfoWfm" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$42.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="wfoWfmCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WFO Analytics 100 Interactions</div>
+                    <div class="input-row"><label>Packs:</label> <input type="number" class="volume-input" id="wfoAnalytics" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$9.00</span> per 100 interactions</div>
+                    <div class="input-row cost">Cost: <strong><span id="wfoAnalyticsCost">$0.00</span></strong></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">WFO Quality Management</div>
+                    <div class="input-row"><label>Licenses:</label> <input type="number" class="volume-input" id="wfoQm" value="0" min="0"></div>
+                    <div class="input-row"><span class="rate">$41.00</span> per license</div>
+                    <div class="input-row cost">Cost: <strong><span id="wfoQmCost">$0.00</span></strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discount + Cart -->
+        <div class="section">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">Estimated Discount</div>
+                    <div class="input-row"><label>Discount (%):</label> <input type="number" class="volume-input" id="discountRate" value="0" min="0" max="100" step="0.1"></div>
+                    <div class="input-row cost">Discount: <strong><span id="discountAmount">$0.00</span></strong></div>
+                </div>
+                <div class="card" id="cartCard">
+                    <div class="card-header">Selected Services</div>
+                    <div id="cartItems"><em>No items selected</em></div>
+                    <div class="cart-total">Cart Total: <strong><span id="cartTotal">$0.00</span></strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary">
+            Subtotal: <span id="subtotal">$0.00</span><br>
+            <span id="discountLine" style="display:none;">Discount (<span id="discountPercent">0</span>%): -<span id="discountValue">$0.00</span></span><br>
+            <strong>Final Total: <span id="finalTotal">$0.00</span></strong>
+        </div>
+
+        <div class="button-row">
+            <button class="clear-btn" onclick="clearAll()">Clear All Inputs</button>
+            <button class="export-btn" onclick="exportPDF()">Export to PDF</button>
+        </div>
+    </div>
+
+    <script>
+        const products = {
+            callingPro: { name: "Webex Calling Professional", rate: 12.5 },
+            callingWorkspace: { name: "Webex Calling Workspace", rate: 7.5 },
+            cxEssentials: { name: "Webex CX Essentials", rate: 41 },
+            outboundPlan: { name: "Outbound Calling Plan", rate: 3.5 },
+            attendantConsole: { name: "Webex Attendant Console", rate: 65 },
+            premiumNamed: { name: "WxCC Premium Agent Named", rate: 130 },
+            standardNamed: { name: "WxCC Standard Agent Named", rate: 85 },
+            premiumConcurrent: { name: "WxCC Premium Agent Concurrent", rate: 170 },
+            standardConcurrent: { name: "WxCC Standard Agent Concurrent", rate: 115 },
+            aiAgent: { name: "WxCC AI Agent", rate: 100 },
+            aiAssistant: { name: "WxCC AI Assistant", rate: 30 },
+            ivrPort: { name: "WxCC IVR Additional Port", rate: 70 },
+            wfoWfm: { name: "WFO Workforce Management", rate: 42 },
+            wfoAnalytics: { name: "WFO Analytics 100 Interactions", rate: 9 },
+            wfoQm: { name: "WFO Quality Management", rate: 41 }
+        };
+
+        document.querySelectorAll('.volume-input').forEach(input => {
+            input.addEventListener('input', () => { updateCardColor(input); updateCart(); calculate(); });
+        });
+
+        function updateCardColor(input) {
+            const card = input.closest('.card');
+            const value = parseFloat(input.value) || 0;
+            if (value > 0) card.classList.add('active');
+            else card.classList.remove('active');
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotalEl = document.getElementById('cartTotal');
+            let items = [];
+            let total = 0;
+
+            Object.keys(products).forEach(id => {
+                const qty = parseFloat(document.getElementById(id).value) || 0;
+                if (qty > 0) {
+                    const product = products[id];
+                    const cost = qty * product.rate;
+                    items.push(`<div class="cart-item"><span>${product.name}: ${qty} × $${product.rate.toFixed(2)}</span><span>$${cost.toFixed(2)}</span></div>`);
+                    total += cost;
+                }
+            });
+
+            if (items.length === 0) {
+                cartItems.innerHTML = '<em>No items selected</em>';
+                document.getElementById('cartCard').classList.remove('active');
+            } else {
+                cartItems.innerHTML = items.join('');
+                document.getElementById('cartCard').classList.add('active');
+            }
+            cartTotalEl.textContent = '$' + total.toFixed(2);
+        }
+
+        function calculate() {
+            let subtotal = 0;
+            Object.keys(products).forEach(id => {
+                const qty = parseFloat(document.getElementById(id).value) || 0;
+                subtotal += qty * products[id].rate;
+            });
+
+            const discountPercent = parseFloat(document.getElementById('discountRate').value) || 0;
+            const discountAmount = subtotal * (discountPercent / 100);
+            const finalTotal = subtotal - discountAmount;
+
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('discountAmount').textContent = '$' + discountAmount.toFixed(2);
+            document.getElementById('discountPercent').textContent = discountPercent;
+            document.getElementById('discountValue').textContent = '$' + discountAmount.toFixed(2);
+            document.getElementById('finalTotal').textContent = '$' + finalTotal.toFixed(2);
+
+            document.getElementById('discountLine').style.display = discountPercent > 0 ? 'block' : 'none';
+        }
+
+        function clearAll() {
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.value = '0';
+                updateCardColor(input);
+            });
+            updateCart();
+            calculate();
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            html2canvas(document.querySelector(".container"), { scale: 2 }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const width = pdf.internal.pageSize.getWidth();
+                const height = pdf.internal.pageSize.getHeight();
+                pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+                pdf.save("Webex-Licensing-Quote.pdf");
+            });
+        }
+
+        calculate();
+    </script>
+</body>
+</html>
